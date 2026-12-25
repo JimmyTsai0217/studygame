@@ -27,9 +27,24 @@
   function publish() { window.gameState = { screen: document.body.dataset.screen, ...(v ? { grade: v.grade, at: v.at, built: V.built(v), stars: V.total(v), isle: at > 0 && at < V.END ? { ...V.info(v.grade, at), pieces: v.isles[at].p, days: v.isles[at].d, stars: v.isles[at].stars } : null, cards: cards.map((c) => c.id), payoff: { stars: V.total(v), built: V.built(v) }, outcome: v.end ? 'won' : 'playing' } : { outcome: 'menu' }) }; }
 
   const LOGO = `<svg class="logo" viewBox="0 0 620 218" role="img" aria-label="答題蓋島，學習群島"><defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf5e"/><stop offset="1" stop-color="#f79a12"/></linearGradient></defs><g transform="rotate(-4 300 120)" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-weight="900" stroke-linejoin="round" paint-order="stroke"><rect x="22" y="26" width="330" height="60" rx="18" fill="#fff" stroke="#14264a" stroke-width="5"/><text x="44" y="69" font-size="37" fill="#14264a">一題一題，蓋出</text><path d="M46 78q140-7 270-2" stroke="#e4521b" stroke-width="5" fill="none" stroke-linecap="round"/><g font-size="112"><text x="20" y="182" stroke="#14264a" stroke-width="36" fill="#14264a">學習<tspan dx="6">群島</tspan></text><text x="20" y="182" stroke="#fff" stroke-width="1" fill="#fff">學習</text><text x="250" y="182" stroke="url(#gd)" stroke-width="1" fill="url(#gd)">群島</text></g><path d="M150 206q170-14 330-4" stroke="#e4521b" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M500 60l16-24M526 74l30-14M534 100l32 0" stroke="#ffd23c" stroke-width="9" stroke-linecap="round"/></g></svg>`;
+  const played = () => [1, 2, 3, 4, 5, 6].filter((g) => save.v[g]);
+  function wipe() { // choose what to clear, then confirm; closing the dialog at any point keeps everything
+    const d = document.createElement('dialog'), q = (s) => d.querySelector(s); d.id = 'wipebox'; d.setAttribute('aria-labelledby', 'wipetitle'); d.onclose = () => d.remove(); d.onclick = (e) => { if (e.target === d) d.close(); };
+    const pick = () => {
+      d.innerHTML = `<div><h2 id="wipetitle">要清除哪個年級的紀錄？</h2><div class="wipes">${played().map((g) => `<button class="quiet" data-g="${g}"><b>${g} 年級</b><small>蓋好 ${V.built(save.v[g])}/10 島・★ ${V.total(save.v[g])}</small></button>`).join('')}</div>${played().length > 1 ? '<button class="quiet danger" data-g="0">全部清除</button>' : ''}<button class="quiet" id="wipeno">取消</button></div>`;
+      q('#wipeno').onclick = () => d.close(); d.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => sure(+b.dataset.g))); q('#wipeno').focus();
+    };
+    const sure = (g) => {
+      const who = g ? ` ${g} 年級` : '全部年級';
+      d.innerHTML = `<div><h2 id="wipetitle">要清除${who}的紀錄嗎？</h2><p>蓋好的島、星星、燈塔和答題紀錄都會清掉，清除後無法復原。</p><div class="row"><button class="quiet" id="wipeno">取消</button><button class="main" id="wipeyes">確定清除</button></div></div>`;
+      q('#wipeno').onclick = () => d.close(); q('#wipeyes').onclick = () => { if (g) delete save.v[g]; else save.v = {}; store(); d.close(); menu(); say(`已清除${who}的紀錄`); }; q('#wipeno').focus();
+    };
+    document.body.append(d); d.showModal(); pick();
+  }
   function menu() {
     v = null; at = -1; ask = quiz = null; cards = []; W.load({ show: 1, grade: 1, at: 0, isles: [], end: 0 });
-    show('menu', `${LOGO}<div class="bottom"><p class="pitch">從起點港口出發，在每座島答題蓋房子、搭橋，走到終點點亮燈塔。</p><div class="grades">${[1, 2, 3, 4, 5, 6].map((g) => { const x = save.v[g], n = x ? V.built(x) : 0; return `<button class="grade" id="grade${g}"><b>${g}<i>年級</i></b><small>${x?.end ? '燈塔亮了・' : ''}${n ? `蓋好 ${n}/10 島` : x ? '航行中' : '出發'}</small><span class="meter"><i style="width:${n * 10}%"></i></span></button>`; }).join('')}</div></div>`);
+    show('menu', `${LOGO}<div class="bottom"><div class="intro"><p class="pitch">從起點港口出發，在每座島答題蓋房子、搭橋，走到終點點亮燈塔。</p>${played().length ? '<button class="wipe" id="wipe">清除紀錄</button>' : ''}</div><div class="grades">${[1, 2, 3, 4, 5, 6].map((g) => { const x = save.v[g], n = x ? V.built(x) : 0; return `<button class="grade" id="grade${g}"><b>${g}<i>年級</i></b><small>${x?.end ? '燈塔亮了・' : ''}${n ? `蓋好 ${n}/10 島` : x ? '航行中' : '出發'}</small><span class="meter"><i style="width:${n * 10}%"></i></span></button>`; }).join('')}</div></div>`);
+    on('#wipe', () => { SFX.tap(); wipe(); });
     for (let g = 1; g <= 6; g++) on('#grade' + g, () => { SFX.tap(); voyage(g); });
   }
   function voyage(g) { v = save.v[g] ??= V.fresh(g); save.runs++; store(); W.load(v); W.place?.(v.at); map(); }
