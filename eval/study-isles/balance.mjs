@@ -1,0 +1,5 @@
+// Compares ways of choosing jobs for players of different strength.
+import vm from 'node:vm'; import fs from 'node:fs';
+const ctx = vm.createContext({}); vm.runInContext(fs.readFileSync(new URL('../../games/study-isles/game/voyage.js', import.meta.url), 'utf8'), ctx); const V = vm.runInContext('Voyage', ctx);
+const PLAY = { '只選 +1': () => 1, '只選 +2': () => 2, '只選 +3': () => 3, '有把握才選大的': (p) => [1, 2, 3].reduce((a, k) => (p[k - 1] * k > p[a - 1] * a ? k : a), 1) };
+for (const [who, base] of Object.entries({ 生手: [0.75, 0.45, 0.25], 普通: [0.9, 0.7, 0.45], 熟練: [0.98, 0.9, 0.8] })) console.log(who, Object.entries(PLAY).map(([n, f]) => { let d = 0, s = 0; const N = 20000; for (let i = 0; i < N; i++) { let p = 0, t = 0; while (p < V.SLOTS) { const q = base.map((x) => Math.max(0.05, Math.min(0.99, x + (Math.random() - 0.5) * 0.5))), k = f(q); t++; if (Math.random() < q[k - 1]) p += k; } d += t; s += V.starsFor(t); } return `${n} ${(d / N).toFixed(1)} 天 ${(s / N).toFixed(2)} 星`; }).join(' | '));

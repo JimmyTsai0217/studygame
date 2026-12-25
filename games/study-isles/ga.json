@@ -1,0 +1,94 @@
+{
+  "id": "study-isles",
+  "title": "學習群島",
+  "tagline": "答題蓋房子、搭橋，一座島一座島，從起點港口走到終點燈塔。",
+  "version": "0.1.0",
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "domain": "國小國語、數學、英文、自然、社會 1～6 年級",
+  "genre": "闖關建造・學習群島",
+  "minutes": 15,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "knowledgeGoal": "練習國小一到六年級五個科目共 333 種題型，並判斷自己對哪些題型有把握。",
+  "play": {
+    "mode": "finite",
+    "steps": [
+      {
+        "click": "#grade1",
+        "expect": "選一座亮起來的島，出發！"
+      },
+      {
+        "click": "#isle1",
+        "expect": "今天要接哪個工作？"
+      },
+      {
+        "click": "#job2",
+        "expect": "看提示（少蓋 1 件）"
+      },
+      {
+        "click": "#opt4",
+        "expect": "確定"
+      },
+      {
+        "click": "#submit",
+        "expect": "答對！蓋好 2 件"
+      },
+      {
+        "click": "#next",
+        "expect": "今天要接哪個工作？"
+      },
+      {
+        "click": "#job3",
+        "expect": "「桌」的部首是什麼？"
+      },
+      {
+        "click": "#opt2",
+        "expect": "確定"
+      },
+      {
+        "click": "#submit",
+        "expect": "答對！蓋好 3 件"
+      },
+      {
+        "click": "#next",
+        "expect": "今天要接哪個工作？"
+      },
+      {
+        "click": "#job1",
+        "expect": "「白」的相反詞是哪一個？"
+      },
+      {
+        "click": "#opt1",
+        "expect": "確定"
+      },
+      {
+        "click": "#submit",
+        "expect": "沒答對，今天先收工"
+      },
+      {
+        "click": "#next",
+        "expect": "3 件"
+      },
+      {
+        "click": "#back",
+        "expect": "選年級"
+      },
+      {
+        "click": "#home",
+        "expect": "從起點港口出發，在每座島答題蓋房子、搭橋，走到終點點亮燈塔。"
+      }
+    ]
+  },
+  "engine": "3d"
+}
