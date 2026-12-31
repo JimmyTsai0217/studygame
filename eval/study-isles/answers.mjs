@@ -1,10 +1,10 @@
-// Answers every question type in the page, right and wrong, at one screen size, and checks that the layout holds.  node answers.mjs [seed] [desktop|phone|small]
+// Answers every question type in the page, right and wrong, at one screen size, and checks that the layout holds.  node answers.mjs [seed] [desktop|phone|small] [normal|gifted|hard]
 import { chromium } from 'playwright'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs';
 const seed = process.argv[2] || 7, name = process.argv[3] || 'desktop', view = { desktop: { width: 1280, height: 720 }, phone: { width: 390, height: 844 }, small: { width: 375, height: 667 } }[name], shots = fileURLToPath(new URL('../../games/study-isles/qa/shots/', import.meta.url)); fs.mkdirSync(shots, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] }), url = new URL('../../games/study-isles/game/study-isles.html', import.meta.url).href, problems = []; let done = 0, want = 0;
 async function run(grades) {
   const c = await b.newContext({ viewport: view, reducedMotion: 'reduce', hasTouch: name !== 'desktop' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => problems.push(`${name} pageerror ${e.message}`)); p.on('console', (m) => m.type() === 'error' && problems.push(`${name} console ${m.text().slice(0, 200)}`));
-  await p.goto(url + '?seed=' + seed); await p.evaluate(() => { const v = {}; for (let g = 1; g <= 6; g++) { v[g] = Voyage.fresh(g); v[g].isles.forEach((s) => s && (s.stars = 1)); } localStorage.setItem('study-isles-v1', JSON.stringify({ v, mute: true, runs: 3 })); }); await p.reload();
+  await p.goto(url + '?seed=' + seed); await p.evaluate((level) => { const v = {}; for (let g = 1; g <= 6; g++) { v[g] = Voyage.fresh(g); v[g].isles.forEach((s) => s && (s.stars = 1)); } localStorage.setItem('study-isles-v1', JSON.stringify({ v, mute: true, runs: 3, level })); }, process.argv[4] || 'normal'); await p.reload();
   for (const g of grades) for (let i = 1; i <= 10; i++) {
     const r = await p.evaluate(async ({ g, i, name }) => {
       const out = [], $ = (s) => document.querySelector(s), wait = () => new Promise((f) => setTimeout(f, 0)); let n = 0, want = 0; if (i === 1) { $('#home')?.click(); await wait(); $('#grade' + g).click(); } await wait(); $('#isle' + i).click(); await wait();

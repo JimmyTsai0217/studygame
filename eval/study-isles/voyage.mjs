@@ -1,7 +1,7 @@
-// Plays a whole voyage with real clicks: harbour to lighthouse, with some wrong answers and a reload on the way.  node voyage.mjs [desktop|phone] [grade]
+// Plays a whole voyage with real clicks: harbour to lighthouse, with some wrong answers and a reload on the way.  node voyage.mjs [desktop|phone] [grade] [normal|gifted|hard]
 import { chromium } from 'playwright';
 const name = process.argv[2] || 'desktop', grade = process.argv[3] || 2, b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: name === 'phone' ? { width: 390, height: 844 } : { width: 1280, height: 720 } }), p = await c.newPage(), bad = []; p.setDefaultTimeout(9000); p.on('pageerror', (e) => bad.push(e.message));
-await p.goto(new URL('../../games/study-isles/game/study-isles.html', import.meta.url).href + '?seed=11'); await p.click('#grade' + grade);
+await p.goto(new URL('../../games/study-isles/game/study-isles.html', import.meta.url).href + '?seed=11'); const lv = process.argv[4] || 'normal'; await p.click('#lv-' + lv); await p.click('#grade' + grade);
 let asked = 0; const state = () => p.evaluate(() => window.gameState);
 async function answer(wrong) {
   await p.waitForSelector('#submit'); const I = await p.evaluate(() => window.__ask().q.in), t = async (s) => { for (const ch of String(s)) await p.click(ch === '.' ? '#kdot' : '#k' + ch); }; asked++;
@@ -14,10 +14,10 @@ async function answer(wrong) {
 }
 for (const isle of [4, 5, 6, 7]) {
   await p.click('#isle' + isle); await p.waitForSelector('#job1'); let n = 0;
-  if (isle === 5) { await p.click('#job1'); await answer(false); await p.waitForSelector('#job1'); const a = await state(); await p.reload(); await p.click('#grade' + grade); await p.click('#isle5'); await p.waitForSelector('#job1'); const z = await state(); if (a.isle.pieces !== z.isle.pieces || a.isle.days !== z.isle.days) bad.push('progress lost on reload'); }
+  if (isle === 5) { await p.click('#job1'); await answer(false); await p.waitForSelector('#job1'); const a = await state(); await p.reload(); await p.click('#grade' + grade); await p.click('#isle5'); await p.waitForSelector('#job1'); const z = await state(); if (a.isle.pieces !== z.isle.pieces || a.isle.days !== z.isle.days) bad.push('progress lost on reload'); if (z.level !== lv) bad.push('difficulty lost on reload'); if (await p.isVisible('.tag2')) bad.push('map still showing'); const other = lv === 'gifted' ? 'normal' : 'gifted'; await p.click('#lv-' + other); const y = await state(); if (y.level !== other || y.isle.pieces !== z.isle.pieces) bad.push('switching on the isle failed'); await p.click('#lv-' + lv); }
   while (await p.isVisible('#job1')) { await p.click('#job' + (n % 3 + 1)); await answer(n === 1); n++; await p.waitForSelector('#job1, .stars'); if (n > 20) throw Error('stuck'); }
   await p.click('#next'); await p.waitForTimeout(1200); const s = await state(); if (s.screen !== 'map') bad.push('not back on the map');
 }
 await p.click('#isle11'); await p.click('#start'); let k = 0; for (;;) { await answer(k === 2); k++; await p.waitForTimeout(80); if (await p.isVisible('#stay')) break; if (k > 12) throw Error('lamp loop'); }
 const e = await state(); if (e.outcome !== 'won' || e.built !== 4) bad.push('ending ' + JSON.stringify(e)); if (!(await p.textContent('#panel')).includes('抵達終點')) bad.push('no ending'); await p.click('#stay'); await p.click('#isle1'); await p.waitForSelector('#job1');
-console.log(name, 'questions', asked, 'lighthouse', k, 'stars', e.stars, bad.length ? bad.join('\n') : 'ALL OK'); await b.close(); process.exitCode = bad.length ? 1 : 0;
+console.log(name, 'grade', grade, lv, 'questions', asked, 'lighthouse', k, 'stars', e.stars, bad.length ? bad.join('\n') : 'ALL OK'); await b.close(); process.exitCode = bad.length ? 1 : 0;
