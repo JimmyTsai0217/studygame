@@ -7,6 +7,9 @@
 
 - 選年級。每個年級是一片群島：起點港口、十座學科島、終點燈塔。
 - 國語、數學、英文、自然、社會各有兩座島。蓋好一座，旁邊的橋就會搭好，可以自己選路。最快蓋四座就能到終點。
+- 題目難度有「標準、資優、挑戰」，在選年級的畫面和每座島上都能隨時切換，進度和星星保留。
+  標準：這個年級的基本題到進階題。資優：從普通題開始，加入下個年級的題目。挑戰：這個年級最難的題目，加上下個年級的難題，沒有提示。
+  資優和挑戰的複選題不告訴你有幾個。六年級沒有下個年級可借，改用六年級較難的題型。
 - 每座島要蓋 8 件。每天從三個工作選一個，答對蓋 1、2 或 3 件，越難蓋越多；答錯就少一天。
 - 5 天內完工三顆星，8 天內兩顆星，之後一顆星。看提示會少蓋 1 件（最簡單的工作除外）。
 - 終點燈塔有五盞燈，五科各答對一題就點亮。
@@ -26,6 +29,6 @@
     node eval/study-isles/bank.test.mjs            # 題庫格式、重複選項、每座島的難度
     node eval/study-isles/balance.mjs              # 比較不同選法
     node eval/study-isles/answers.mjs 7 desktop    # 逐題作答（另有 phone、small）
-    node eval/study-isles/voyage.mjs desktop 2     # 從起點玩到終點（另有 phone）
+    node eval/study-isles/voyage.mjs desktop 2 hard # 從起點玩到終點（另有 phone；難度 normal、gifted、hard）
 
 3D 使用 Three.js（MIT，見 `game/vendor/LICENSE`）。
